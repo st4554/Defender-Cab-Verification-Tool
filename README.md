@@ -1,6 +1,6 @@
 # Defender Cab Verification Tool
 
-<img width="1798" height="821" alt="Beta v4.0" src="https://github.com/user-attachments/assets/8d531ed2-538e-4f0f-ba04-827ed2a4c463" />
+<img width="1797" height="821" alt="DefendCabTool-v4 0" src="https://github.com/user-attachments/assets/6e067e71-6a48-4bd3-ae60-d21a872adede" />
 
 A small Windows desktop utility that verifies the digital signatures of files contained inside Microsoft Defender CAB packages (files named like `defender-dism-*.cab`). The tool expands CAB archives, walks through the extracted files, and uses native WinTrust checks to report whether each file is signed and whether its signature is valid.
 
@@ -18,7 +18,9 @@ A small Windows desktop utility that verifies the digital signatures of files co
 
 *Will download the latest available definition exe file.
 
-**x64 and x86 versions are only available, as for ARM64 users please use the x64 version to extract defender cab.
+**There is no version of the Security Center to download for x86!
+
+Please note - x64 and x86 versions are only available, as for ARM64 users please use the x64 version to extract defender cab.
 
 ## Supported Architectures
 
