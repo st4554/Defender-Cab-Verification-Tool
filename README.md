@@ -15,7 +15,7 @@ A small Windows desktop utility that verifies the digital signatures of files co
 - Added Website links for Feedback and Bug report purposes
 - Now will only extract defender cabs, non-defender cabs will not be verified anymore.
 - Now supports Themes for Dark and Light modes, but will default to system settings currently in use on PC.
-- Now supports AutoUpdater.NET to provide and notify when there's a new update available and also shows a changelog to inform the user what's in the update.
+- Now supports [AutoUpdater.NET](https://github.com/ravibpatel/AutoUpdater.NET) to provide and notify when there's a new update available and also shows a changelog to inform the user what's in the update.
 
 *Will download the latest available definition exe file.
 
