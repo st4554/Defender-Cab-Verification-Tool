@@ -1,6 +1,6 @@
 # Defender Cab Verification Tool
 
-<img width="1797" height="821" alt="DefendCabTool-v4 0" src="https://github.com/user-attachments/assets/6e067e71-6a48-4bd3-ae60-d21a872adede" />
+<img width="1805" height="821" alt="DefendTool-v4 0 29716" src="https://github.com/user-attachments/assets/6ca19804-bb9b-48cf-8759-628a67487e41" />
 
 A small Windows desktop utility that verifies the digital signatures of files contained inside Microsoft Defender CAB packages (files named like `defender-dism-*.cab`). The tool expands CAB archives, walks through the extracted files, and uses native WinTrust checks to report whether each file is signed and whether its signature is valid.
 
@@ -15,6 +15,7 @@ A small Windows desktop utility that verifies the digital signatures of files co
 - Added Website links for Feedback and Bug report purposes
 - Now will only extract defender cabs, non-defender cabs will not be verified anymore.
 - Now supports Themes for Dark and Light modes, but will default to system settings currently in use on PC.
+- Now supports AutoUpdater.NET to provide and notify when there's a new update available and also shows a changelog to inform the user what's in the update.
 
 *Will download the latest available definition exe file.
 
