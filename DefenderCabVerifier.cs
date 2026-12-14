@@ -136,7 +136,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = ok,
                             Thumbprint = thumbprint,
-                            ErrorDetail = errorDetail
+                            ErrorDetail = errorDetail,
+                            CpuArch = GetCpuArchitecture(file)
                         };
 
                         // notify UI (ReportFileResult will marshal to UI if needed)
@@ -255,7 +256,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = ok,
                             Thumbprint = thumbprint,
-                            ErrorDetail = errorDetail
+                            ErrorDetail = errorDetail,
+                            CpuArch = GetCpuArchitecture(file)
                         };
 
                         fileCallback(result);
@@ -280,7 +282,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = false,
                             Thumbprint = null,
-                            ErrorDetail = "Exception: " + ex.Message
+                            ErrorDetail = "Exception: " + ex.Message,
+                            CpuArch = GetCpuArchitecture(file)
                         };
                         fileCallback(res);
                         WriteLog($"Error processing {file}: {ex.Message}");
@@ -324,12 +327,13 @@ namespace Defender_Cab_Verification_Tool
             try { if (Directory.Exists(root)) Directory.Delete(root, true); } catch (System.Exception ex) { WriteLog("Warning: could not remove existing root folder: " + ex.Message); }
             Directory.CreateDirectory(root);
 
-            // extract selected CAB into a dedicated folder
-            var targetFolder = Path.Combine(root, "selected");
+            var cabArch = GetCabArchitecture(cabFile);
+
+            // extract selected CAB into its CPU arch folder (or a dedicated folder if arch is unknown)
+            var targetFolder = Path.Combine(root, cabArch != null ? cabArch.ToLowerInvariant() : "selected");
             try { if (Directory.Exists(targetFolder)) Directory.Delete(targetFolder, true); } catch { }
             Directory.CreateDirectory(targetFolder);
             ExpandCab(cabFile, targetFolder, WriteLog);
-
             var filesList = new List<string>();
             filesList.AddRange(Directory.EnumerateFiles(targetFolder, "*.*", SearchOption.AllDirectories));
 
@@ -360,7 +364,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = ok,
                             Thumbprint = thumbprint,
-                            ErrorDetail = errorDetail
+                            ErrorDetail = errorDetail,
+                            CpuArch = cabArch ?? GetCpuArchitecture(file)
                         };
 
                         fileCallback(result);
@@ -385,7 +390,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = false,
                             Thumbprint = null,
-                            ErrorDetail = "Exception: " + ex.Message
+                            ErrorDetail = "Exception: " + ex.Message,
+                            CpuArch = GetCpuArchitecture(file)
                         };
                         fileCallback(res);
                         WriteLog($"Error processing {file}: {ex.Message}");
@@ -490,7 +496,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = ok,
                             Thumbprint = thumbprint,
-                            ErrorDetail = errorDetail
+                            ErrorDetail = errorDetail,
+                            CpuArch = GetCpuArchitecture(file)
                         };
 
                         fileCallback(result);
@@ -515,7 +522,8 @@ namespace Defender_Cab_Verification_Tool
                             FilePath = file,
                             IsValid = false,
                             Thumbprint = null,
-                            ErrorDetail = "Exception: " + ex.Message
+                            ErrorDetail = "Exception: " + ex.Message,
+                            CpuArch = GetCpuArchitecture(file)
                         };
                         fileCallback(res);
                         WriteLog($"Error processing {file}: {ex.Message}");
@@ -1046,6 +1054,95 @@ namespace Defender_Cab_Verification_Tool
                 log?.Invoke($"File {fileName} is not recognized as a Defender CAB.");
             }
             return isDefender;
+        }
+
+        private static string GetCabArchitecture(string cabFilePath)
+        {
+            var name = Path.GetFileName(cabFilePath) ?? string.Empty;
+            if (name.IndexOf("-x86", StringComparison.OrdinalIgnoreCase) >= 0) return "x86";
+            if (name.IndexOf("-arm64", StringComparison.OrdinalIgnoreCase) >= 0) return "ARM64";
+            if (name.IndexOf("-x64", StringComparison.OrdinalIgnoreCase) >= 0) return "x64";
+            return null;
+        }
+
+        private static string GetCpuArchitecture(string filePath)
+        {
+            // Extract CPU architecture from the file path first
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                if (filePath.Contains("\\x86\\") || filePath.Contains("/x86/"))
+                    return "x86";
+                else if (filePath.Contains("\\arm64\\") || filePath.Contains("/arm64/"))
+                    return "ARM64";
+                else if (filePath.Contains("\\x64\\") || filePath.Contains("/x64/"))
+                    return "x64";
+            }
+
+            // If path-based detection fails, try to detect from PE header
+            if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
+            {
+                try
+                {
+                    return GetArchitectureFromPEHeader(filePath);
+                }
+                catch
+                {
+                    // Fall through to return "Unknown"
+                }
+            }
+
+            return "Unknown";
+        }
+
+        private static string GetArchitectureFromPEHeader(string filePath)
+        {
+            try
+            {
+                using (var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    byte[] buffer = new byte[4];
+                    // Read MZ signature
+                    fs.Read(buffer, 0, 2);
+                    if (buffer[0] != 0x4D || buffer[1] != 0x5A) // "MZ"
+                        return "Unknown";
+
+                    // Read PE header offset (at offset 0x3C)
+                    fs.Seek(0x3C, SeekOrigin.Begin);
+                    fs.Read(buffer, 0, 4);
+                    int peHeaderOffset = BitConverter.ToInt32(buffer, 0);
+
+                    // Read PE signature and machine type
+                    fs.Seek(peHeaderOffset, SeekOrigin.Begin);
+                    fs.Read(buffer, 0, 4);
+                    // Verify "PE\0\0" signature
+                    if (buffer[0] != 0x50 || buffer[1] != 0x45 || buffer[2] != 0x00 || buffer[3] != 0x00)
+                        return "Unknown";
+
+                    // Read machine type (2 bytes after PE signature)
+                    fs.Read(buffer, 0, 2);
+                    ushort machineType = BitConverter.ToUInt16(buffer, 0);
+
+                    // Map machine types to architecture strings
+                    // 0x014C = i386 (x86)
+                    // 0x8664 = x64
+                    // 0xAA64 = ARM64
+                    switch (machineType)
+                    {
+                        case 0x014C:
+                            return "x86";
+                        case 0x8664:
+                            return "x64";
+                        case 0xAA64:
+                            return "ARM64";
+                        default:
+                            return "Unknown";
+                    }
+                }
+            }
+            catch
+            {
+                return "Unknown";
+            }
         }
     }
 }

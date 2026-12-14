@@ -13,6 +13,7 @@ namespace Defender_Cab_Verification_Tool
         private Label lblProgressPercent;
         private ListView listViewResults;
         private ColumnHeader colStatus;
+        private ColumnHeader colCpuArch;
         private ColumnHeader colFile;
         private ColumnHeader colThumbprint;
         private StatusStrip statusStrip;
@@ -39,6 +40,7 @@ namespace Defender_Cab_Verification_Tool
             this.lblProgressPercent = new System.Windows.Forms.Label();
             this.listViewResults = new System.Windows.Forms.ListView();
             this.colStatus = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.colCpuArch = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.colFile = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.colThumbprint = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.statusStrip = new System.Windows.Forms.StatusStrip();
@@ -99,13 +101,13 @@ namespace Defender_Cab_Verification_Tool
             | System.Windows.Forms.AnchorStyles.Right)));
             this.progressBar.Location = new System.Drawing.Point(8, 72);
             this.progressBar.Name = "progressBar";
-            this.progressBar.Size = new System.Drawing.Size(1331, 20);
+            this.progressBar.Size = new System.Drawing.Size(1336, 20);
             this.progressBar.TabIndex = 1;
             // 
             // lblProgressPercent
             // 
             this.lblProgressPercent.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblProgressPercent.Location = new System.Drawing.Point(1358, 72);
+            this.lblProgressPercent.Location = new System.Drawing.Point(1363, 72);
             this.lblProgressPercent.Name = "lblProgressPercent";
             this.lblProgressPercent.Size = new System.Drawing.Size(67, 23);
             this.lblProgressPercent.TabIndex = 2;
@@ -118,6 +120,7 @@ namespace Defender_Cab_Verification_Tool
             | System.Windows.Forms.AnchorStyles.Right)));
             this.listViewResults.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.colStatus,
+            this.colCpuArch,
             this.colFile,
             this.colThumbprint});
             this.listViewResults.FullRowSelect = true;
@@ -125,7 +128,7 @@ namespace Defender_Cab_Verification_Tool
             this.listViewResults.HideSelection = false;
             this.listViewResults.Location = new System.Drawing.Point(8, 100);
             this.listViewResults.Name = "listViewResults";
-            this.listViewResults.Size = new System.Drawing.Size(1417, 496);
+            this.listViewResults.Size = new System.Drawing.Size(1422, 496);
             this.listViewResults.TabIndex = 0;
             this.listViewResults.UseCompatibleStateImageBehavior = false;
             this.listViewResults.View = System.Windows.Forms.View.Details;
@@ -133,12 +136,17 @@ namespace Defender_Cab_Verification_Tool
             // colStatus
             // 
             this.colStatus.Text = "Status";
-            this.colStatus.Width = 100;
+            this.colStatus.Width = 71;
+            // 
+            // colCpuArch
+            // 
+            this.colCpuArch.Text = "CPU Arch";
+            this.colCpuArch.Width = 84;
             // 
             // colFile
             // 
             this.colFile.Text = "File";
-            this.colFile.Width = 875;
+            this.colFile.Width = 865;
             // 
             // colThumbprint
             // 
@@ -152,7 +160,7 @@ namespace Defender_Cab_Verification_Tool
             this.statusLabel});
             this.statusStrip.Location = new System.Drawing.Point(0, 599);
             this.statusStrip.Name = "statusStrip";
-            this.statusStrip.Size = new System.Drawing.Size(1437, 26);
+            this.statusStrip.Size = new System.Drawing.Size(1442, 26);
             this.statusStrip.TabIndex = 8;
             // 
             // statusLabel
@@ -172,7 +180,7 @@ namespace Defender_Cab_Verification_Tool
             this.helpMenu});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
-            this.menuStrip.Size = new System.Drawing.Size(1437, 28);
+            this.menuStrip.Size = new System.Drawing.Size(1442, 28);
             this.menuStrip.TabIndex = 7;
             // 
             // fileMenu
@@ -310,7 +318,7 @@ namespace Defender_Cab_Verification_Tool
             // 
             // MainForm
             // 
-            this.ClientSize = new System.Drawing.Size(1437, 625);
+            this.ClientSize = new System.Drawing.Size(1442, 625);
             this.Controls.Add(this.btnVerifyFile);
             this.Controls.Add(this.listViewResults);
             this.Controls.Add(this.progressBar);
@@ -327,7 +335,7 @@ namespace Defender_Cab_Verification_Tool
             this.MaximizeBox = false;
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Defender CAB Verification Tool v4.0.29712.0 x64";
+            this.Text = "Defender CAB Verification Tool v4.0.29725.0 x64";
             this.statusStrip.ResumeLayout(false);
             this.statusStrip.PerformLayout();
             this.menuStrip.ResumeLayout(false);

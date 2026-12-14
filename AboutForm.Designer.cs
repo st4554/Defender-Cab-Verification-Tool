@@ -9,6 +9,7 @@ namespace Defender_Cab_Verification_Tool
         private Label lblMaintainedBy;
         private Label lblVersion;
         private Button btnClose;
+        private Button btnCheckUpdates;
 
         protected override void Dispose(bool disposing)
         {
@@ -22,6 +23,7 @@ namespace Defender_Cab_Verification_Tool
             this.lblMaintainedBy = new System.Windows.Forms.Label();
             this.lblVersion = new System.Windows.Forms.Label();
             this.btnClose = new System.Windows.Forms.Button();
+            this.btnCheckUpdates = new System.Windows.Forms.Button();
             this.lblBuild = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
@@ -64,6 +66,15 @@ namespace Defender_Cab_Verification_Tool
             this.btnClose.Text = "Close";
             this.btnClose.Click += new System.EventHandler(this.BtnClose_Click);
             // 
+            // btnCheckUpdates
+            // 
+            this.btnCheckUpdates.Location = new System.Drawing.Point(272, 169);
+            this.btnCheckUpdates.Name = "btnCheckUpdates";
+            this.btnCheckUpdates.Size = new System.Drawing.Size(163, 30);
+            this.btnCheckUpdates.TabIndex = 6;
+            this.btnCheckUpdates.Text = "Check for Updates";
+            this.btnCheckUpdates.Click += new System.EventHandler(this.BtnCheckUpdates_Click);
+            // 
             // lblBuild
             // 
             this.lblBuild.AutoSize = true;
@@ -78,6 +89,7 @@ namespace Defender_Cab_Verification_Tool
             // 
             this.ClientSize = new System.Drawing.Size(571, 211);
             this.Controls.Add(this.lblBuild);
+            this.Controls.Add(this.btnCheckUpdates);
             this.Controls.Add(this.lblCreatedBy);
             this.Controls.Add(this.lblMaintainedBy);
             this.Controls.Add(this.lblVersion);

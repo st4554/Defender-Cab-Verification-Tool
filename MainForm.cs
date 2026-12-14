@@ -1,5 +1,4 @@
 ﻿using System;
-using System;
 using System.Windows.Forms;
 using System.Drawing;
 using System.IO;
@@ -167,17 +166,18 @@ namespace Defender_Cab_Verification_Tool
                     if (sfd.ShowDialog(this) != DialogResult.OK) return;
 
                     using (var sw = new StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
-                    {
-                        sw.WriteLine("Status,File,Thumbprint,Detail");
-                        foreach (ListViewItem item in listViewResults.Items)
                         {
-                            var status = item.SubItems[0].Text.Replace("\"", "\"\"");
-                            var file = item.SubItems[1].Text.Replace("\"", "\"\"");
-                            var thumb = item.SubItems[2].Text.Replace("\"", "\"\"");
-                            var detail = item.SubItems.Count > 3 ? item.SubItems[3].Text.Replace("\"", "\"\"") : string.Empty;
-                            sw.WriteLine($"\"{status}\",\"{file}\",\"{thumb}\",\"{detail}\"");
+                            sw.WriteLine("Status,CPU Arch,File,Thumbprint,Detail");
+                            foreach (ListViewItem item in listViewResults.Items)
+                            {
+                                var status = item.SubItems[0].Text.Replace("\"", "\"\"");
+                                var cpuArch = item.SubItems[1].Text.Replace("\"", "\"\"");
+                                var file = item.SubItems[2].Text.Replace("\"", "\"\"");
+                                var thumb = item.SubItems[3].Text.Replace("\"", "\"\"");
+                                var detail = item.SubItems.Count > 4 ? item.SubItems[4].Text.Replace("\"", "\"\"") : string.Empty;
+                                sw.WriteLine($"\"{status}\",\"{cpuArch}\",\"{file}\",\"{thumb}\",\"{detail}\"");
+                            }
                         }
-                    }
                 }
 
                 MessageBox.Show(this, "Export complete.", "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -267,6 +267,7 @@ namespace Defender_Cab_Verification_Tool
             }
 
             var item = new ListViewItem(result.IsValid ? "Valid" : "Invalid");
+            item.SubItems.Add(result.CpuArch ?? "Unknown");
             item.SubItems.Add(result.FilePath);
             item.SubItems.Add(result.Thumbprint ?? string.Empty);
             item.SubItems.Add(result.ErrorDetail ?? string.Empty);
@@ -312,9 +313,9 @@ namespace Defender_Cab_Verification_Tool
 
             var items = listViewResults.Items.Cast<ListViewItem>().ToList();
 
-            // Sort by architecture priority, then by filename
+            // Sort by architecture priority (from CPU Arch column), then by filename
             var sorted = items.OrderBy(item => GetArchitecturePriority(item.SubItems[1].Text))
-                              .ThenBy(item => item.SubItems[1].Text)
+                              .ThenBy(item => item.SubItems[2].Text)
                               .ToList();
 
             listViewResults.Items.Clear();
@@ -326,14 +327,14 @@ namespace Defender_Cab_Verification_Tool
             listViewResults.EndUpdate();
         }
 
-        private int GetArchitecturePriority(string filePath)
+        private int GetArchitecturePriority(string cpuArch)
         {
-            // Extract architecture from path
-            if (filePath.Contains("\\x86\\") || filePath.Contains("/x86/"))
+            // Sort based on CPU architecture string
+            if (string.Equals(cpuArch, "x86", StringComparison.OrdinalIgnoreCase))
                 return 1; // x86 first
-            else if (filePath.Contains("\\x64\\") || filePath.Contains("/x64/"))
+            else if (string.Equals(cpuArch, "x64", StringComparison.OrdinalIgnoreCase))
                 return 2; // x64 second
-            else if (filePath.Contains("\\arm64\\") || filePath.Contains("/arm64/"))
+            else if (string.Equals(cpuArch, "ARM64", StringComparison.OrdinalIgnoreCase))
                 return 3; // arm64 third
 
             return 99; // unknown last
@@ -629,12 +630,14 @@ namespace Defender_Cab_Verification_Tool
         {
             ThemeManager.SaveThemePreference(ThemeManager.ThemeMode.Light);
             ThemeManager.ApplyTheme(this, ThemeManager.ThemeMode.Light);
+            UpdateListViewItemColors(ThemeManager.ThemeMode.Light);
         }
 
         private void darkToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ThemeManager.SaveThemePreference(ThemeManager.ThemeMode.Dark);
             ThemeManager.ApplyTheme(this, ThemeManager.ThemeMode.Dark);
+            UpdateListViewItemColors(ThemeManager.ThemeMode.Dark);
         }
 
         private void systemDefaultToolStripMenuItem_Click(object sender, EventArgs e)
@@ -656,6 +659,31 @@ namespace Defender_Cab_Verification_Tool
             // Apply the system theme
             var systemTheme = ThemeManager.GetSystemTheme();
             ThemeManager.ApplyTheme(this, systemTheme);
+            UpdateListViewItemColors(systemTheme);
+        }
+
+        private void UpdateListViewItemColors(ThemeManager.ThemeMode theme)
+        {
+            if (listViewResults.Items.Count == 0) return;
+
+            foreach (ListViewItem item in listViewResults.Items)
+            {
+                // Extract the status from the first column
+                bool isValid = item.SubItems[0].Text == "Valid";
+
+                if (isValid)
+                {
+                    item.ForeColor = theme == ThemeManager.ThemeMode.Light
+                        ? Color.DarkGreen
+                        : Color.LimeGreen;
+                }
+                else
+                {
+                    item.ForeColor = theme == ThemeManager.ThemeMode.Light
+                        ? Color.DarkRed
+                        : Color.LightCoral;
+                }
+            }
         }
     }
 
