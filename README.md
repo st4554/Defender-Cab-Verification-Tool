@@ -15,11 +15,13 @@ A small Windows desktop utility that verifies the digital signatures of files co
 - Added Website links for Feedback and Bug report purposes
 - Now will only extract defender cabs, non-defender cabs will not be verified anymore.
 - Now supports Themes for Dark and Light modes, but will default to system settings currently in use on PC.
-- Now supports [AutoUpdater.NET](https://github.com/ravibpatel/AutoUpdater.NET) to provide and notify when there's a new update available and also shows a changelog to inform the user what's in the update.
+- #Now supports [AutoUpdater.NET](https://github.com/ravibpatel/AutoUpdater.NET) to provide and notify when there's a new update available and also shows a changelog to inform the user what's in the update.
 
 *Will download the latest available definition exe file.
 
 **There is no version of the Security Center to download for x86!
+
+#Only supported on the x64 version! x86 version coming soon.
 
 Please note - x64 and x86 versions are only available, as for ARM64 users please use the x64 version to extract defender cab.
 
